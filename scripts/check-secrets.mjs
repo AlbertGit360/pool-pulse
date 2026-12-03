@@ -18,7 +18,7 @@ for (const f of staged) {
     continue;
   }
   if (/CG-[A-Za-z0-9]{20,}/.test(text)) bad.push(`${f}: looks like a CoinGecko API key`);
-  if (/COINGECKO_API_KEY\s*=\s*\S+/.test(text) && name !== ".env.example") bad.push(`${f}: COINGECKO_API_KEY has a value`);
+  if (/COINGECKO_API_KEY\s*[=:]\s*["']?[A-Za-z0-9_-]{20,}/.test(text) && name !== ".env.example") bad.push(`${f}: COINGECKO_API_KEY has a value`);
 }
 
 if (bad.length) {
