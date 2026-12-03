@@ -8,11 +8,11 @@ Built for the CoinGecko x Superteam **Long Tail** hackathon on Solana (December 
 
 Work in progress.
 
-## Role of the CoinGecko API
+## How CoinGecko API is used
 
 Onchain pool data (liquidity, volume, prices, trades) that drives the pool health score and note snapshots.
 
-## How it uses Solana
+## How Solana is used
 
 Analyzes Solana DEX pools (Raydium, Orca, Meteora and others) and links notes to Solana pool addresses.
 
