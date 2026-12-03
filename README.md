@@ -1,30 +1,69 @@
 # DefiNote Pools
 
-Live analytics for Solana liquidity pools: pool health at a glance and notes that keep a snapshot of the pool when you wrote them.
+Live analytics for Solana liquidity pools: a 0–100 health score for every pool, and notes that keep a snapshot of the pool from the moment you wrote them, optionally anchored on Solana.
 
-Built for the CoinGecko x Superteam **Long Tail** hackathon on Solana (December 2026).
+Built for the CoinGecko x Superteam **Long Tail** hackathon on Solana (December 2026). Track: **Analytics**.
 
-## Status
+## What it does
 
-Work in progress.
+1. **Pools** (`/`): Solana pools from the CoinGecko megafilter, sortable by volume, liquidity, transactions, trend, age or gainers, filterable by DEX, minimum liquidity and volume, pool age, GT score and tokenized stocks. Every row is scored.
+2. **Pool page** (`/pool/<address>`): hourly candles with volume, latest trades, token facts (holders, top-10 share, mint and freeze authority, GT score), an estimated LP fee APR with a selectable fee tier, and the health score broken down part by part.
+3. **Notes**: write a note on a pool; it freezes the pool's price, liquidity, volume, traders, fee APR and health at that moment. Every note shows **then vs now**.
+4. **Anchor on Solana**: one click writes the note and its snapshot into a Memo transaction on Solana devnet, signed by your wallet. The block time proves when you wrote it and what the numbers were. `/notes` can restore all your anchored notes from the chain on any device.
+
+## Health score
+
+A weighted average of seven parts, each 0–100. The formula and every input are shown on the pool page (`src/lib/health.ts`).
+
+| Part | Weight | 0 | 100 |
+|---|---|---|---|
+| Liquidity depth | 25 | $10K | $10M (log scale) |
+| Turnover (24h volume ÷ liquidity) | 15 | idle (<0.005×) or extreme (>50×) | 0.1–3× a day |
+| Real activity (unique traders 24h) | 15 | 20 | 20,000 |
+| Buyer / seller balance | 10 | 90/10 | 50/50 |
+| Price stability (7d hourly volatility) | 10 | 40%/day | 2%/day |
+| Pool age | 10 | 1 day | 6 months |
+| Token safety (authorities, top-10 share, GT score) | 15 | | |
+
+A pool with fewer than 20 traders a day or almost no volume is capped at 30, however deep its liquidity looks. Parts without data are left out and their weight is spread over the rest.
+Grades: Healthy ≥ 70, Fair ≥ 50, Risky ≥ 30, Dangerous below.
 
 ## How CoinGecko API is used
 
-Onchain pool data (liquidity, volume, prices, trades) that drives the pool health score and note snapshots.
+All calls go through the server (`src/lib/coingecko.ts`), the key never reaches the browser.
+
+| Endpoint | Used for |
+|---|---|
+| `GET /onchain/pools/megafilter` | the pool list, sorting and filters |
+| `GET /onchain/networks/solana/pools/{address}` | pool header, liquidity, volume, transactions |
+| `GET /onchain/networks/solana/pools/{address}/ohlcv/hour` | price chart and volatility |
+| `GET /onchain/networks/solana/pools/{address}/trades` | latest trades |
+| `GET /onchain/networks/solana/tokens/{address}/info` | holders, authorities, GT score for token safety |
+
+Every number on screen, the health score and every note snapshot come from CoinGecko. Every screen that shows it says "Data by CoinGecko API".
 
 ## How Solana is used
 
-Analyzes Solana DEX pools (Raydium, Orca, Meteora and others) and links notes to Solana pool addresses.
+- The product analyzes Solana DEX pools (Raydium, Orca, Meteora, PumpSwap and others).
+- Notes are anchored with the **Memo program** on Solana devnet from the user's wallet (Phantom, Solflare, any Wallet Standard wallet). The memo holds the pool, the snapshot and up to 200 characters of the note.
+- `/notes` rebuilds a wallet's notes from its memo transactions (`getSignaturesForAddress`), so the chain is the storage. No database.
 
 ## Run locally
 
 ```bash
 npm install
-cp .env.example .env.local   # then put your CoinGecko API key in .env.local
-npm run dev
+cp .env.example .env.local   # put your CoinGecko API key in .env.local
+npm run dev                  # http://localhost:3000
 ```
 
-The CoinGecko key is used only on the server (`src/lib/coingecko.ts`) and is never sent to the browser.
+| Variable | Meaning |
+|---|---|
+| `COINGECKO_API_KEY` | CoinGecko API key (server only) |
+| `COINGECKO_API_PLAN` | `demo` or `pro` (the megafilter needs a paid plan) |
+| `NEXT_PUBLIC_SOLANA_RPC` | optional, defaults to `https://api.devnet.solana.com` |
+
+To anchor notes, switch your wallet to **devnet** and get free devnet SOL at https://faucet.solana.com.
+
 `.env.local` is git-ignored, and a pre-commit hook (`npm run check:secrets`) blocks commits that contain a key.
 
 Data by [CoinGecko API](https://www.coingecko.com/en/api).
