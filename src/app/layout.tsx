@@ -3,7 +3,6 @@ import Link from "next/link";
 import { Geist, Geist_Mono } from "next/font/google";
 import { WalletProviders } from "@/components/WalletProviders";
 import { WalletButton } from "@/components/WalletButton";
-import { CoinGeckoAttribution } from "@/components/CoinGeckoAttribution";
 import "./globals.css";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
@@ -40,7 +39,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <footer className="border-t border-white/10">
             <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-4 text-xs opacity-80">
               <span>Analytics, not financial advice. Notes are anchored on Solana devnet.</span>
-              <CoinGeckoAttribution />
             </div>
           </footer>
         </WalletProviders>

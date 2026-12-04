@@ -4,6 +4,8 @@ Live analytics for Solana liquidity pools: a 0–100 health score for every pool
 
 Built for the CoinGecko x Superteam **Long Tail** hackathon on Solana (December 2026). Track: **Analytics**.
 
+**Built during the hackathon.** All code in this repository was written in the hackathon build window, starting 3 December 2026; the commit history shows it.
+
 ## What it does
 
 1. **Pools** (`/`): Solana pools from the CoinGecko megafilter, sortable by volume, liquidity, transactions, trend, age or gainers, filterable by DEX, minimum liquidity and volume, pool age, GT score and tokenized stocks. Every row is scored.
@@ -28,6 +30,14 @@ A weighted average of seven parts, each 0–100. The formula and every input are
 A pool with fewer than 20 traders a day or almost no volume is capped at 30, however deep its liquidity looks. Parts without data are left out and their weight is spread over the rest.
 Grades: Healthy ≥ 70, Fair ≥ 50, Risky ≥ 30, Dangerous below.
 
+## Screenshots
+
+![pools](docs/screenshots/1-pools.png)
+
+![pool health](docs/screenshots/2-pool-health.png)
+
+![health breakdown](docs/screenshots/3-health-breakdown.png)
+
 ## How CoinGecko API is used
 
 All calls go through the server (`src/lib/coingecko.ts`), the key never reaches the browser.
@@ -40,7 +50,7 @@ All calls go through the server (`src/lib/coingecko.ts`), the key never reaches 
 | `GET /onchain/networks/solana/pools/{address}/trades` | latest trades |
 | `GET /onchain/networks/solana/tokens/{address}/info` | holders, authorities, GT score for token safety |
 
-Every number on screen, the health score and every note snapshot come from CoinGecko. Every screen that shows it says "Data by CoinGecko API".
+Every number on screen, the health score and every note snapshot come from CoinGecko. Every view that shows it carries a "Powered by Coingecko API" attribution right next to the data, following the [Coingecko attribution guide](https://brand.coingecko.com/resources/attribution-guide).
 
 ## How Solana is used
 
@@ -66,4 +76,4 @@ To anchor notes, switch your wallet to **devnet** and get free devnet SOL at htt
 
 `.env.local` is git-ignored, and a pre-commit hook (`npm run check:secrets`) blocks commits that contain a key.
 
-Data by [CoinGecko API](https://www.coingecko.com/en/api).
+Powered by [Coingecko API](https://www.coingecko.com/en/api/).
