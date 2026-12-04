@@ -1,4 +1,4 @@
-# DefiNote Pools
+# Pool Pulse
 
 Live analytics for Solana liquidity pools: a 0–100 health score for every pool, and notes that keep a snapshot of the pool from the moment you wrote them, optionally anchored on Solana.
 

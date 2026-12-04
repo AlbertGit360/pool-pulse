@@ -15,7 +15,7 @@ export interface Note {
   owner?: string;
 }
 
-const KEY = "definote-pools:notes";
+const KEY = "pool-pulse:notes";
 export const MAX_ANCHORED_TEXT = 200;
 
 export function loadNotes(): Note[] {
@@ -29,7 +29,7 @@ export function loadNotes(): Note[] {
 
 export function saveNotes(notes: Note[]) {
   localStorage.setItem(KEY, JSON.stringify(notes));
-  window.dispatchEvent(new Event("definote-notes"));
+  window.dispatchEvent(new Event("pool-pulse-notes"));
 }
 
 export function upsertNote(n: Note) {

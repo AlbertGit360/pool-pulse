@@ -9,7 +9,7 @@ const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "DefiNote Pools",
+  title: "Pool Pulse",
   description:
     "Live analytics for Solana liquidity pools: pool health at a glance and notes that keep a snapshot of the pool when you wrote them.",
 };
@@ -22,7 +22,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <header className="border-b border-white/10">
             <nav className="mx-auto flex max-w-6xl items-center gap-6 px-4 py-3">
               <Link href="/" className="text-lg font-semibold">
-                📒 DefiNote <span className="text-teal-400">Pools</span>
+                📈 Pool <span className="text-teal-400">Pulse</span>
               </Link>
               <Link href="/" className="opacity-80 hover:opacity-100">
                 Pools
