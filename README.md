@@ -50,7 +50,7 @@ All calls go through the server (`src/lib/coingecko.ts`), the key never reaches 
 | `GET /onchain/networks/solana/pools/{address}/trades` | latest trades |
 | `GET /onchain/networks/solana/tokens/{address}/info` | holders, authorities, GT score for token safety |
 
-Every number on screen, the health score and every note snapshot come from CoinGecko. Every view that shows it carries a "Powered by Coingecko API" attribution right next to the data, following the [Coingecko attribution guide](https://brand.coingecko.com/resources/attribution-guide).
+Every number on screen, the health score and every note snapshot come from CoinGecko. Every view that shows it carries a "Data by CoinGecko API" attribution right next to the data, as the hackathon rules require, linked per the [CoinGecko attribution guide](https://brand.coingecko.com/resources/attribution-guide).
 
 ## How Solana is used
 
@@ -76,4 +76,4 @@ To anchor notes, switch your wallet to **devnet** and get free devnet SOL at htt
 
 `.env.local` is git-ignored, and a pre-commit hook (`npm run check:secrets`) blocks commits that contain a key.
 
-Powered by [Coingecko API](https://www.coingecko.com/en/api/).
+Data by [CoinGecko API](https://www.coingecko.com/en/api/).

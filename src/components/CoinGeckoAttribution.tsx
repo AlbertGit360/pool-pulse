@@ -3,14 +3,14 @@
 export function CoinGeckoAttribution({ className = "" }: { className?: string }) {
   return (
     <p className={`text-xs opacity-70 ${className}`}>
-      Powered by{" "}
+      Data by{" "}
       <a
         href="https://www.coingecko.com/en/api/?utm_source=pool-pulse&utm_medium=referral"
         target="_blank"
         rel="noopener noreferrer"
         className="underline"
       >
-        Coingecko API
+        CoinGecko API
       </a>
     </p>
   );
