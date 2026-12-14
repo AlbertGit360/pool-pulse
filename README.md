@@ -55,6 +55,8 @@ Example from the live list: a Meteora pool reporting $719B of liquidity and $1.6
 
 ![search](docs/screenshots/4-search.png)
 
+![my positions](docs/screenshots/5-positions.png)
+
 ## How CoinGecko API is used
 
 All calls go through the server (`src/lib/coingecko.ts`), the key never reaches the browser.
