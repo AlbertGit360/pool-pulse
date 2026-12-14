@@ -98,6 +98,29 @@ export async function searchPools(f: PoolFilter): Promise<PoolRow[]> {
   return r.data.map((p) => toRow(p, r.included));
 }
 
+/** Solana pools matching a ticker, token name or address (CoinGecko onchain search), deepest first. */
+export async function findPools(query: string): Promise<PoolRow[]> {
+  "use cache";
+  cacheLife("minutes");
+  const r = await cg<{ data: JPool[]; included?: JInc[] }>("/onchain/search/pools", {
+    query,
+    network: "solana",
+    include: "base_token,quote_token,dex",
+  });
+  const q = query.trim().toUpperCase();
+  const rank = (p: PoolRow) =>
+    p.baseSymbol.toUpperCase() === q || p.baseAddress === query.trim() || p.address === query.trim()
+      ? 0
+      : p.name.toUpperCase().split(" / ").includes(q)
+        ? 1
+        : 2;
+  return r.data
+    .map((p) => toRow(p, r.included))
+    .filter((p) => p.liquidityUsd >= 1000)
+    .sort((a, b) => rank(a) - rank(b) || b.liquidityUsd - a.liquidityUsd)
+    .slice(0, 20);
+}
+
 export async function getPool(address: string): Promise<PoolRow> {
   "use cache";
   cacheLife("seconds");

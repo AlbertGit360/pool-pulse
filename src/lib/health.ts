@@ -19,6 +19,24 @@ export interface Health {
   feeAprPct: number;
   volatilityPct: number | null;
   ageDays: number | null;
+  /** Numbers that cannot be right for a real pool (fake liquidity, wash trading). Such pools score at most 10. */
+  suspicious: string[];
+  /** Context worth a badge: very new pool, extreme fee APR estimate. */
+  badges: ("new" | "extreme-apr")[];
+}
+
+/** Checks for numbers a real, organically traded pool cannot have. */
+export function suspicionOf(p: PoolRow): string[] {
+  const out: string[] = [];
+  const tr = p.tx24.traders;
+  const turnover = p.liquidityUsd > 0 ? p.volume.h24 / p.liquidityUsd : 0;
+  if (p.fdvUsd && p.fdvUsd > 0 && p.liquidityUsd > p.fdvUsd * 1.5)
+    out.push(`liquidity (${usd(p.liquidityUsd)}) is larger than the token's whole FDV (${usd(p.fdvUsd)})`);
+  if (p.liquidityUsd > 1e9 && tr < 500) out.push(`${usd(p.liquidityUsd)} of liquidity but only ${tr} traders a day`);
+  if (p.volume.h24 > 1e6 && tr > 0 && p.volume.h24 / tr > 250_000)
+    out.push(`${usd(p.volume.h24)} of volume from ${tr} wallets, about ${usd(p.volume.h24 / tr)} each`);
+  if (turnover > 200) out.push(`volume is ${turnover.toFixed(0)}× its liquidity in a day`);
+  return out;
 }
 
 const clamp = (x: number) => Math.max(0, Math.min(100, x));
@@ -27,7 +45,7 @@ const logScore = (v: number, lo: number, hi: number) =>
   v <= 0 ? 0 : clamp(((Math.log10(v) - Math.log10(lo)) / (Math.log10(hi) - Math.log10(lo))) * 100);
 
 const usd = (x: number) =>
-  x >= 1e6 ? `$${(x / 1e6).toFixed(2)}M` : x >= 1e3 ? `$${(x / 1e3).toFixed(1)}K` : `$${x.toFixed(0)}`;
+  x >= 1e12 ? `$${(x / 1e12).toFixed(2)}T` : x >= 1e9 ? `$${(x / 1e9).toFixed(2)}B` : x >= 1e6 ? `$${(x / 1e6).toFixed(2)}M` : x >= 1e3 ? `$${(x / 1e3).toFixed(1)}K` : `$${x.toFixed(0)}`;
 
 /** Std. dev. of hourly log returns over the last `hours`, as a daily % (×√24). */
 export function dailyVolatility(candles: Candle[], hours = 168): number | null {
@@ -144,9 +162,16 @@ export function poolHealth(p: PoolRow, candles: Candle[], token: TokenInfo | nul
   let score = w ? known.reduce((s, x) => s + (x.score as number) * x.weight, 0) / w : 0;
   // A pool nobody trades is not healthy however deep it looks: its liquidity may be stale or fake.
   if (tr.traders < 20 || turnover < 0.005) score = Math.min(score, 30);
+  // Impossible numbers: whatever the parts say, this pool's data cannot be trusted.
+  const suspicious = suspicionOf(p);
+  if (suspicious.length) score = Math.min(score, 10);
   const grade = score >= 70 ? "Healthy" : score >= 50 ? "Fair" : score >= 30 ? "Risky" : "Dangerous";
 
-  return { score, grade, parts, feeAprPct: feeApr(p, feeTierPct), volatilityPct: vol, ageDays };
+  const apr = feeApr(p, feeTierPct);
+  const badges: Health["badges"] = [];
+  if (ageDays !== null && ageDays < 2) badges.push("new");
+  if (apr > 1000) badges.push("extreme-apr");
+  return { score, grade, parts, feeAprPct: apr, volatilityPct: vol, ageDays, suspicious, badges };
 }
 
 /** The numbers a note freezes: compact, so it fits in a Solana memo. */

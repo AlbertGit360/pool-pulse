@@ -30,3 +30,65 @@ body {
 .input {
   @apply rounded-lg border border-white/10 bg-black/30 px-3 py-2 outline-none focus:border-teal-400;
 }
+.chip {
+  @apply inline-flex items-center gap-1.5 rounded-full border border-white/10 px-3 py-1 text-xs transition hover:border-white/30;
+}
+.chip-on {
+  @apply border-teal-400/70 bg-teal-400/10;
+}
+.badge {
+  @apply inline-block rounded border border-current px-1 align-middle text-[10px] leading-4 uppercase tracking-wider;
+}
+
+/* Logo: a heartbeat line drawn through a pool ring, then a soft pulse of the dot. */
+.pp-logo .pp-line {
+  stroke-dasharray: 60;
+  stroke-dashoffset: 60;
+  animation: pp-draw 1.4s ease-out 0.2s forwards;
+}
+.pp-logo .pp-dot {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+  animation:
+    pp-pop 0.35s ease-out 1.4s forwards,
+    pp-beat 2.4s ease-in-out 2s infinite;
+}
+.pp-logo:hover .pp-line {
+  animation: pp-draw 1s ease-out forwards;
+}
+@keyframes pp-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes pp-pop {
+  from {
+    opacity: 0;
+    scale: 0.2;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+@keyframes pp-beat {
+  0%,
+  100% {
+    scale: 1;
+  }
+  12% {
+    scale: 1.45;
+  }
+  24% {
+    scale: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pp-logo .pp-line,
+  .pp-logo .pp-dot {
+    animation: none;
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}

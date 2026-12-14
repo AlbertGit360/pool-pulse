@@ -55,9 +55,10 @@ export async function anchorNote(wallet: WalletContextState, n: Note): Promise<s
     keys: [{ pubkey: wallet.publicKey, isSigner: true, isWritable: false }],
     data: new TextEncoder().encode(memoPayload(n)) as Buffer,
   });
-  const tx = new Transaction().add(ix);
-  const sig = await wallet.sendTransaction(tx, conn);
+  // Take the blockhash before sending, so confirmation waits on the transaction's own expiry.
   const bh = await conn.getLatestBlockhash();
+  const tx = new Transaction({ feePayer: wallet.publicKey, ...bh }).add(ix);
+  const sig = await wallet.sendTransaction(tx, conn);
   await conn.confirmTransaction({ signature: sig, ...bh }, "confirmed");
   return sig;
 }

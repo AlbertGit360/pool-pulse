@@ -8,7 +8,6 @@ import type { Snapshot } from "@/lib/health";
 import { notesFromChain, upsertNote } from "@/lib/notes";
 import { useNotes } from "@/lib/useNotes";
 import { NoteCard } from "@/components/NoteCard";
-import { CoinGeckoAttribution } from "@/components/CoinGeckoAttribution";
 
 export function NotesList() {
   const notes = useNotes();
@@ -52,9 +51,6 @@ export function NotesList() {
           ⛓ Load my anchored notes from Solana
         </button>
         <span className="text-sm opacity-70">{msg}</span>
-        <span className="ml-auto">
-          <CoinGeckoAttribution />
-        </span>
       </div>
       {notes.length === 0 ? (
         <p className="opacity-70">

@@ -7,7 +7,6 @@ import { explorerAddress } from "@/lib/solana/config";
 import { CandleChart } from "@/components/CandleChart";
 import { FeeApr } from "@/components/FeeApr";
 import { PoolNotes } from "@/components/PoolNotes";
-import { CoinGeckoAttribution } from "@/components/CoinGeckoAttribution";
 
 export default function PoolPage(props: PageProps<"/pool/[address]">) {
   return (
@@ -52,6 +51,20 @@ async function Pool({ params }: { params: PageProps<"/pool/[address]">["params"]
         </div>
       </div>
 
+      {h.suspicious.length > 0 && (
+        <div className="card border-rose-500/40 bg-rose-500/5 text-sm">
+          <div className="font-semibold text-rose-300">⚠ Suspicious pool: these numbers cannot be right for a real pool</div>
+          <ul className="mt-1 list-disc pl-5 opacity-80">
+            {h.suspicious.map((x) => (
+              <li key={x}>{x}</li>
+            ))}
+          </ul>
+          <p className="mt-1 text-xs opacity-60">
+            Likely fake liquidity or wash trading. The health score is capped at 10 whatever the parts below say.
+          </p>
+        </div>
+      )}
+
       <div className="grid gap-3 sm:grid-cols-4">
         <div className="card">
           <div className="text-xs opacity-60">Health</div>
@@ -80,7 +93,6 @@ async function Pool({ params }: { params: PageProps<"/pool/[address]">["params"]
           <div className="card">
             <div className="mb-2 flex justify-between text-sm">
               <span className="font-semibold">Price, hourly (USD)</span>
-              <CoinGeckoAttribution />
             </div>
             <CandleChart candles={a.candles} />
           </div>
@@ -110,7 +122,9 @@ async function Pool({ params }: { params: PageProps<"/pool/[address]">["params"]
                 </div>
               </div>
             ))}
-            {(p.tx24.traders < 20 || p.volume.h24 / Math.max(p.liquidityUsd, 1) < 0.005) && (
+            {h.suspicious.length > 0 ? (
+              <p className="text-xs text-rose-300">The numbers above look fake, so the score is capped at 10.</p>
+            ) : (p.tx24.traders < 20 || p.volume.h24 / Math.max(p.liquidityUsd, 1) < 0.005) && (
               <p className="text-xs text-amber-400">Almost nobody trades this pool, so its score is capped at 30.</p>
             )}
           </div>
@@ -118,7 +132,6 @@ async function Pool({ params }: { params: PageProps<"/pool/[address]">["params"]
           <div className="card">
             <div className="mb-2 flex justify-between text-sm">
               <span className="font-semibold">Latest trades</span>
-              <CoinGeckoAttribution />
             </div>
             <div className="max-h-80 overflow-auto">
               <table className="w-full text-xs">
@@ -166,7 +179,6 @@ async function Pool({ params }: { params: PageProps<"/pool/[address]">["params"]
             ) : (
               <p className="text-xs opacity-60">No token info on CoinGecko.</p>
             )}
-            <CoinGeckoAttribution />
           </div>
           <div>
             <div className="mb-2 text-lg font-semibold">Notes</div>

@@ -3,6 +3,8 @@ import Link from "next/link";
 import { Geist, Geist_Mono } from "next/font/google";
 import { WalletProviders } from "@/components/WalletProviders";
 import { WalletButton } from "@/components/WalletButton";
+import { Logo } from "@/components/Logo";
+import { CoinGeckoAttribution } from "@/components/CoinGeckoAttribution";
 import "./globals.css";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
@@ -21,8 +23,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <WalletProviders>
           <header className="border-b border-white/10">
             <nav className="mx-auto flex max-w-6xl items-center gap-6 px-4 py-3">
-              <Link href="/" className="text-lg font-semibold">
-                📈 Pool <span className="text-teal-400">Pulse</span>
+              <Link href="/" aria-label="Pool Pulse home">
+                <Logo />
               </Link>
               <Link href="/" className="opacity-80 hover:opacity-100">
                 Pools
@@ -39,6 +41,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <footer className="border-t border-white/10">
             <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-4 text-xs opacity-80">
               <span>Analytics, not financial advice. Notes are anchored on Solana devnet.</span>
+              <CoinGeckoAttribution />
             </div>
           </footer>
         </WalletProviders>
