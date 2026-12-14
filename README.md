@@ -4,14 +4,17 @@ Live analytics for Solana liquidity pools: a 0–100 health score for every pool
 
 Built for the CoinGecko x Superteam **Long Tail** hackathon on Solana (December 2026). Track: **Analytics**.
 
+**Live (Solana devnet for notes): https://pool-pulse-eta.vercel.app**
+
 **Built during the hackathon.** All code in this repository was written in the hackathon build window, starting 3 December 2026; the commit history shows it.
 
 ## What it does
 
-1. **Pools** (`/`): Solana pools from the CoinGecko megafilter, sortable by volume, liquidity, transactions, trend, age or gainers, filterable by DEX, minimum liquidity and volume, pool age, GT score and tokenized stocks. Every row is scored.
-2. **Pool page** (`/pool/<address>`): hourly candles with volume, latest trades, token facts (holders, top-10 share, mint and freeze authority, GT score), an estimated LP fee APR with a selectable fee tier, and the health score broken down part by part.
-3. **Notes**: write a note on a pool; it freezes the pool's price, liquidity, volume, traders, fee APR and health at that moment. Every note shows **then vs now**.
-4. **Anchor on Solana**: one click writes the note and its snapshot into a Memo transaction on Solana devnet, signed by your wallet. The block time proves when you wrote it and what the numbers were. `/notes` can restore all your anchored notes from the chain on any device.
+1. **Pools** (`/`): search any Solana pool by ticker, token name or address, or browse pools from the CoinGecko megafilter, sortable by volume, liquidity, transactions, trend, age or gainers, filterable by DEX, minimum liquidity and volume, pool age, GT score and tokenized stocks. Every row is scored; chips above the table count and filter pools by grade, and badges mark brand-new pools and fee APR estimates driven by one day of hype volume.
+2. **Suspicious pools**: pools whose numbers cannot be real (see below) are taken out of the table into a separate list with the reason, and their page carries a warning.
+3. **Pool page** (`/pool/<address>`): hourly candles with volume, latest trades, token facts (holders, top-10 share, mint and freeze authority, GT score), an estimated LP fee APR with a selectable fee tier, and the health score broken down part by part.
+4. **Notes**: write a note on a pool; it freezes the pool's price, liquidity, volume, traders, fee APR and health at that moment. Every note shows **then vs now**.
+5. **Anchor on Solana**: one click writes the note and its snapshot into a Memo transaction on Solana devnet, signed by your wallet. The block time proves when you wrote it and what the numbers were. `/notes` can restore all your anchored notes from the chain on any device.
 
 ## Health score
 
@@ -30,13 +33,26 @@ A weighted average of seven parts, each 0–100. The formula and every input are
 A pool with fewer than 20 traders a day or almost no volume is capped at 30, however deep its liquidity looks. Parts without data are left out and their weight is spread over the rest.
 Grades: Healthy ≥ 70, Fair ≥ 50, Risky ≥ 30, Dangerous below.
 
+**Suspicious pools.** Some pools report numbers that a real, organically traded pool cannot have. Pool Pulse flags a pool when any of these hold, caps its score at 10 and lists it apart, with the reason:
+
+| Check | Why it cannot be real |
+|---|---|
+| Liquidity above 1.5× the token's FDV | the pool would hold more value than the token's whole supply |
+| Over $1B of liquidity with fewer than 500 traders a day | deep real pools attract thousands of traders |
+| Over $250K of 24h volume per unique trader (on $1M+ volume) | a handful of wallets trading back and forth (wash trading) |
+| 24h volume above 200× liquidity | the same money cycled through a thin pool |
+
+Example from the live list: a Meteora pool reporting $719B of liquidity and $1.65B of volume from a single trader.
+
 ## Screenshots
 
 ![pools](docs/screenshots/1-pools.png)
 
 ![pool health](docs/screenshots/2-pool-health.png)
 
-![health breakdown](docs/screenshots/3-health-breakdown.png)
+![suspicious pool](docs/screenshots/3-suspicious.png)
+
+![search](docs/screenshots/4-search.png)
 
 ## How CoinGecko API is used
 
@@ -45,18 +61,26 @@ All calls go through the server (`src/lib/coingecko.ts`), the key never reaches 
 | Endpoint | Used for |
 |---|---|
 | `GET /onchain/pools/megafilter` | the pool list, sorting and filters |
+| `GET /onchain/search/pools?network=solana` | search by ticker, token name or address |
 | `GET /onchain/networks/solana/pools/{address}` | pool header, liquidity, volume, transactions |
 | `GET /onchain/networks/solana/pools/{address}/ohlcv/hour` | price chart and volatility |
 | `GET /onchain/networks/solana/pools/{address}/trades` | latest trades |
 | `GET /onchain/networks/solana/tokens/{address}/info` | holders, authorities, GT score for token safety |
 
-Every number on screen, the health score and every note snapshot come from CoinGecko. Every view that shows it carries a "Data by CoinGecko API" attribution right next to the data, as the hackathon rules require, linked per the [CoinGecko attribution guide](https://brand.coingecko.com/resources/attribution-guide).
+Every number on screen, the health score and every note snapshot come from CoinGecko. Every page carries a "Data by CoinGecko API" attribution with the CoinGecko logo in the site footer, as the hackathon rules require, linked per the [CoinGecko attribution guide](https://brand.coingecko.com/resources/attribution-guide).
 
 ## How Solana is used
 
 - The product analyzes Solana DEX pools (Raydium, Orca, Meteora, PumpSwap and others).
 - Notes are anchored with the **Memo program** on Solana devnet from the user's wallet (Phantom, Solflare, any Wallet Standard wallet). The memo holds the pool, the snapshot and up to 200 characters of the note.
 - `/notes` rebuilds a wallet's notes from its memo transactions (`getSignaturesForAddress`), so the chain is the storage. No database.
+
+## Roadmap
+
+- **Alerts**: watch a pool and get a message when its health grade changes or it turns suspicious.
+- **Health history**: store the score over time and chart it next to the price.
+- **LP planner**: compare pools of the same pair by fee APR, depth and volatility for a given deposit.
+- **Mainnet anchoring** of notes, so a public analyst can build a verifiable track record.
 
 ## Run locally
 
