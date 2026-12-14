@@ -29,6 +29,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <Link href="/" className="opacity-80 hover:opacity-100">
                 Pools
               </Link>
+              <Link href="/positions" className="opacity-80 hover:opacity-100">
+                My positions
+              </Link>
               <Link href="/notes" className="opacity-80 hover:opacity-100">
                 My notes
               </Link>

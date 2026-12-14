@@ -10,6 +10,10 @@ export interface PoolRow {
   baseSymbol: string;
   baseImage: string | null;
   quoteSymbol: string;
+  quoteAddress: string;
+  quotePriceUsd: number | null;
+  /** Price of the base token in quote tokens. */
+  basePriceInQuote: number | null;
   priceUsd: number;
   liquidityUsd: number;
   fdvUsd: number | null;

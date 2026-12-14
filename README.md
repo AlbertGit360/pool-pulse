@@ -12,9 +12,10 @@ Built for the CoinGecko x Superteam **Long Tail** hackathon on Solana (December 
 
 1. **Pools** (`/`): search any Solana pool by ticker, token name or address, or browse pools from the CoinGecko megafilter, sortable by volume, liquidity, transactions, trend, age or gainers, filterable by DEX, minimum liquidity and volume, pool age, GT score and tokenized stocks. Every row is scored; chips above the table count and filter pools by grade, and badges mark brand-new pools and fee APR estimates driven by one day of hype volume.
 2. **Suspicious pools**: pools whose numbers cannot be real (see below) are taken out of the table into a separate list with the reason, and their page carries a warning.
-3. **Pool page** (`/pool/<address>`): hourly candles with volume, latest trades, token facts (holders, top-10 share, mint and freeze authority, GT score), an estimated LP fee APR with a selectable fee tier, and the health score broken down part by part.
-4. **Notes**: write a note on a pool; it freezes the pool's price, liquidity, volume, traders, fee APR and health at that moment. Every note shows **then vs now**.
-5. **Anchor on Solana**: one click writes the note and its snapshot into a Memo transaction on Solana devnet, signed by your wallet. The block time proves when you wrote it and what the numbers were. `/notes` can restore all your anchored notes from the chain on any device.
+3. **My positions** (`/positions`): paste any wallet (or use the connected one) to see its concentrated-liquidity positions on **Raydium CLMM** and **Orca Whirlpools**, read straight from Solana mainnet. For each position: in range or out of range (and on which side), where the price sits inside the range, the tokens it holds and their value at CoinGecko prices, and the health of the pool it sits in, with a one-line verdict. On top: total value, how much of it earns fees, and value-weighted pool health. Read-only, no signature.
+4. **Pool page** (`/pool/<address>`): hourly candles with volume, latest trades, token facts (holders, top-10 share, mint and freeze authority, GT score), an estimated LP fee APR with a selectable fee tier, and the health score broken down part by part.
+5. **Notes**: write a note on a pool; it freezes the pool's price, liquidity, volume, traders, fee APR and health at that moment. Every note shows **then vs now**.
+6. **Anchor on Solana**: one click writes the note and its snapshot into a Memo transaction on Solana devnet, signed by your wallet. The block time proves when you wrote it and what the numbers were. `/notes` can restore all your anchored notes from the chain on any device.
 
 ## Health score
 
@@ -71,6 +72,7 @@ Every number on screen, the health score and every note snapshot come from CoinG
 
 ## How Solana is used
 
+- **LP positions are read from Solana mainnet.** Raydium CLMM and Orca Whirlpools mint an NFT for each position. Pool Pulse lists the wallet's NFTs (SPL Token and Token-2022), derives each position account (PDA `["position", nft mint]` in each program), decodes its pool, tick range and liquidity, then reads the pool's current tick and price to compute the tokens held and whether the range is active (`src/lib/positions.ts`).
 - The product analyzes Solana DEX pools (Raydium, Orca, Meteora, PumpSwap and others).
 - Notes are anchored with the **Memo program** on Solana devnet from the user's wallet (Phantom, Solflare, any Wallet Standard wallet). The memo holds the pool, the snapshot and up to 200 characters of the note.
 - `/notes` rebuilds a wallet's notes from its memo transactions (`getSignaturesForAddress`), so the chain is the storage. No database.
@@ -79,6 +81,7 @@ Every number on screen, the health score and every note snapshot come from CoinG
 
 - **Alerts**: watch a pool and get a message when its health grade changes or it turns suspicious.
 - **Health history**: store the score over time and chart it next to the price.
+- **More DEXes in My positions**: Meteora DLMM, Raydium CPMM and AMM LP tokens, unclaimed fees and rewards.
 - **LP planner**: compare pools of the same pair by fee APR, depth and volatility for a given deposit.
 - **Mainnet anchoring** of notes, so a public analyst can build a verifiable track record.
 
@@ -94,7 +97,8 @@ npm run dev                  # http://localhost:3000
 |---|---|
 | `COINGECKO_API_KEY` | CoinGecko API key (server only) |
 | `COINGECKO_API_PLAN` | `demo` or `pro` (the megafilter needs a paid plan) |
-| `NEXT_PUBLIC_SOLANA_RPC` | optional, defaults to `https://api.devnet.solana.com` |
+| `NEXT_PUBLIC_SOLANA_RPC` | optional, devnet RPC for notes, defaults to `https://api.devnet.solana.com` |
+| `SOLANA_MAINNET_RPC` | optional, mainnet RPC for reading LP positions, defaults to `https://api.mainnet-beta.solana.com` |
 
 To anchor notes, switch your wallet to **devnet** and get free devnet SOL at https://faucet.solana.com.
 
